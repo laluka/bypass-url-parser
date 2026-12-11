@@ -38,7 +38,7 @@ jobs:
           elif [[ "${{ matrix.python-version }}" == "3.9" ]]; then
             python -m pip install "pdm==2.26.9" "hishel<2"
           else
-            python -m pip install "pdm==2.29.2" "hishel<2"
+            python -m pip install "pdm==2.29.2" "hishel<2" "unearth<0.19"
           fi
 
       - name: Install dependencies
