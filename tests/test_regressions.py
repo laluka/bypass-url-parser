@@ -59,3 +59,37 @@ def test_mid_paths_preserve_query_separator(monkeypatch):
     assert generated_urls
     assert all(urlparse(url).query == "a=test" for url in generated_urls)
     assert all("endpointa=test" not in url for url in generated_urls)
+
+
+def test_char_encode_preserves_existing_percent_escapes(monkeypatch):
+    target = urlparse("https://example.com/a%61dmin/a?next=%61")
+    bypasser = Bypasser.__new__(Bypasser)
+    bypasser.verbose = False
+    bypasser.dump_payloads = False
+    bypasser.logger = Mock()
+    bypasser.base_curl = ["curl", "--path-as-is"]
+    bypasser.curl_items = set()
+    bypasser._current_bypass_modes = {"char_encode"}
+    bypasser.encoding = "UTF-8"
+    bypasser.debug = False
+
+    monkeypatch.setattr("socket.gethostbyname", lambda _hostname: "192.0.2.1")
+    bypasser._generate_curls(target)
+
+    paths_by_mode = {
+        mode: {
+            urlparse(item.request_curl_cmd[-1]).path
+            for item in bypasser.curl_items
+            if item.bypass_mode == mode
+        }
+        for mode in ("char_encode", "char_encode_double", "char_encode_triple")
+    }
+    assert "/%61%61dmin/a" in paths_by_mode["char_encode"]
+    assert "/%2561%61dmin/a" in paths_by_mode["char_encode_double"]
+    assert "/a%61dmin/%2561" in paths_by_mode["char_encode_double"]
+    assert "/%252561%61dmin/a" in paths_by_mode["char_encode_triple"]
+    assert "/a%61dmin/%252561" in paths_by_mode["char_encode_triple"]
+    assert all(
+        urlparse(item.request_curl_cmd[-1]).query == "next=%61"
+        for item in bypasser.curl_items
+    )
