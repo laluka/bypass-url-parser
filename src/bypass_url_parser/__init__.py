@@ -492,14 +492,14 @@ class Bypasser:
                 self.curl_items.add(item)
 
                 # New [char_encode] - Double URL-Encoding by encoding once more
-                double_encoded_path = single_encoded_path.replace(f"%{char_urlencoded}", f"%25{char_urlencoded}")
+                double_encoded_path = f"{base_path[:abc_index]}%25{char_urlencoded}{base_path[abc_index + 1:]}"
                 cmd = [*self.base_curl, url_obj._replace(path=double_encoded_path).geturl()]
                 item = CurlItem(url_obj, self.base_curl, cmd, bypass_mode="char_encode_double", encoding=self.encoding,
                                 target_ip=self.url_resolved_ip, debug=self.debug, ext_logger=self.logger)
                 self.curl_items.add(item)
 
                 # New [char_encode] - Triple URL-Encoding by encoding once more
-                triple_encoded_path = single_encoded_path.replace(f"%{char_urlencoded}", f"%2525{char_urlencoded}")
+                triple_encoded_path = f"{base_path[:abc_index]}%2525{char_urlencoded}{base_path[abc_index + 1:]}"
                 cmd = [*self.base_curl, url_obj._replace(path=triple_encoded_path).geturl()]
                 item = CurlItem(url_obj, self.base_curl, cmd, bypass_mode="char_encode_triple", encoding=self.encoding,
                                 target_ip=self.url_resolved_ip, debug=self.debug, ext_logger=self.logger)
