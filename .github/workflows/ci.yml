@@ -13,7 +13,7 @@ on:
 
 jobs:
   CI-Python:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       PYTHONDEVMODE: 1
     strategy:
@@ -34,11 +34,11 @@ jobs:
       - name: Install PDM
         run: |
           if [[ "${{ matrix.python-version }}" == "3.8" ]]; then
-            python -m pip install "pdm==2.20.1"
+            python -m pip install "pdm==2.20.1" "hishel<2"
           elif [[ "${{ matrix.python-version }}" == "3.9" ]]; then
-            python -m pip install "pdm==2.26.9"
+            python -m pip install "pdm==2.26.9" "hishel<2"
           else
-            python -m pip install "pdm==2.29.2"
+            python -m pip install "pdm==2.29.2" "hishel<2"
           fi
 
       - name: Install dependencies
